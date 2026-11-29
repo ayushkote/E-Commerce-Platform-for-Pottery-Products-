@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Your cart | {{ business.name }}{% endblock %}
+{% block content %}
+<section class="page-hero"><p class="eyebrow">YOUR SELECTION</p><h1>Shopping<br><i>cart.</i></h1></section>
+<section class="section commerce-section">
+  {% if items %}
+  <div class="commerce-list">
+    {% for item in items %}
+    <article class="commerce-item">
+      <img src="{{ item.image }}" alt="{{ item.name }}" loading="lazy">
+      <div><h2>{{ item.name }}</h2><p>₹{{ '%.2f'|format(item.price_cents / 100) }} each · {{ item.stock }} available</p>
+        <p>Line total: <b>₹{{ '%.2f'|format(item.line_total / 100) }}</b></p></div>
+      <form method="post" action="{{ url_for('cart_update', product_id=item.product_id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label>Quantity<input type="number" name="quantity" min="0" max="{{ item.stock }}" value="{{ item.quantity }}" required></label>
+        <button class="btn small-btn" type="submit">Update</button>
+      </form>
+    </article>
+    {% endfor %}
+  </div>
+  <div class="cart-total"><b>Cart total: ₹{{ '%.2f'|format(total_cents / 100) }}</b><a class="btn" href="{{ url_for('checkout') }}">Continue to checkout</a></div>
+  {% else %}<p>Your cart is empty. <a href="{{ url_for('collection') }}">Browse the collection</a>.</p>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Login | {{ business.name }}{% endblock %}
+{% block content %}
+<section class="auth-page">
+	<div class="auth-art">
+		<p class="eyebrow">WELCOME BACK / स्वागत है / स्वागत आहे / خوش آمدید</p>
+		<h1>Your next<br><i>favourite piece.</i></h1>
+		<p>Save your favourites and keep your custom orders close.</p>
+	</div>
+	<form class="auth-card" method="post">
+		<p class="eyebrow">ACCOUNT LOGIN</p>
+		<h2>{{ labels.login }}</h2>
+		{% if request.args.get('registered') %}<p class="form-success">Registration complete. Please log in.</p>{% endif %}
+		{% if error %}<p class="form-error">{{ error }}</p>{% endif %}
+		<label>
+			Email or username
+			<input type="text" name="login" autocomplete="username" value="{{ login|default('') }}" required>
+		</label>
+		<label>
+			Password
+			<input type="password" name="password" autocomplete="current-password" required>
+		</label>
+		<button class="btn" type="submit">{{ labels.login }}</button>
+		<p class="auth-switch">
+			New here? <a href="{{ url_for('register') }}">{{ labels.register }}</a>
+		</p>
+	</form>
+</section>
+{% endblock %}

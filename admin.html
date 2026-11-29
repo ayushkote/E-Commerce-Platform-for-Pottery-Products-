@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block title %}Admin dashboard | {{ business.name }}{% endblock %}
+{% block content %}
+<section class="page-hero admin-hero">
+  <p class="eyebrow">STUDIO CONTROL</p>
+  <h1>Admin<br><i>dashboard.</i></h1>
+  <a class="btn ghost" href="{{ url_for('admin_change_password') }}">Change admin password</a>
+  <form method="post" action="{{ url_for('admin_logout') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button class="btn ghost" type="submit">Admin logout</button>
+  </form>
+</section>
+{% if request.args.get('success') %}<p class="form-success section">{{ request.args.get('success') }}</p>{% endif %}
+{% if request.args.get('error') %}<p class="form-error section">{{ request.args.get('error') }}</p>{% endif %}
+<nav class="admin-sections section" aria-label="Admin dashboard sections">
+  <a href="#stats">Overview</a><a href="#clients">Clients</a><a href="#categories">Categories</a>
+  <a href="#products">Products</a><a href="#orders">Orders</a><a href="#payments">Payments</a>
+  <a href="#requirements">Client requests</a><a href="#content">Website content</a>
+</nav>
+<section class="section dashboard-stats" id="stats">
+  <article><b>{{ stats.clients }}</b><span>Clients</span></article>
+  <article><b>{{ stats.products }}</b><span>Products</span></article>
+  <article><b>{{ stats.orders }}</b><span>Orders</span></article>
+  <article><b>{{ stats.pending_orders }}</b><span>Pending / processing</span></article>
+  <article><b>{{ stats.completed_orders }}</b><span>Completed</span></article>
+  <article><b>{{ stats.requirements + stats.messages }}</b><span>Requirements & replies</span></article>
+</section>
+<section class="admin-panel section" id="clients">
+  <div class="section-head"><h2>Clients</h2><span>{{ clients|length }} total</span></div>
+  {% for client in clients %}
+  <article class="admin-item admin-record">
+    <div><b>{{ client.name }}</b><small>{{ client.email }} · Joined {{ client.created_at }}</small></div>
+    <form method="post" action="{{ url_for('admin_client_status', client_id=client.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="active" value="{{ 0 if client.is_active else 1 }}">
+      <button class="btn small-btn" type="submit">{{ 'Suspend' if client.is_active else 'Reactivate' }}</button>
+    </form>
+  </article>
+  {% else %}<p>No registered clients yet.</p>{% endfor %}
+</section>
+
+<section class="admin-panel section" id="categories">
+  <div class="section-head"><h2>Product categories</h2><span>{{ categories|length }} categories</span></div>
+  <form class="admin-product-form" method="post" action="{{ url_for('admin_category_create') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>New category<input name="name" maxlength="100" required></label>
+    <button class="btn" type="submit">Add category</button>
+  </form>
+  {% for category in categories %}
+  <article class="admin-item admin-record">
+    <form class="status-form" method="post" action="{{ url_for('admin_category_update', category_id=category.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label>Category<input name="name" value="{{ category.name }}" maxlength="100" required></label>
+      <small>{{ category.product_count }} products</small>
+      <button class="btn small-btn" type="submit">Rename</button>
+    </form>
+    {% if not category.product_count %}
+    <form method="post" action="{{ url_for('admin_category_delete', category_id=category.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="btn danger-btn small-btn" type="submit">Delete</button>
+    </form>
+    {% endif %}
+  </article>
+  {% else %}<p>No categories yet.</p>{% endfor %}
+</section>
+
+<section class="admin-panel section" id="products">
+  <div class="section-head"><h2>Products</h2><span>{{ managed_products|length }} in catalog</span></div>
+  <p>Products without a price or with zero stock are visible but cannot be purchased.</p>
+  <form class="admin-product-form" method="post" action="{{ url_for('admin_product_create') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <h3>Add product</h3>
+    <label>Name<input name="name" maxlength="160" required></label>
+    <label>Category<input name="category" maxlength="100" required></label>
+    <label>Price in INR (blank = enquire)<input name="price" type="number" min="0" step="0.01"></label>
+    <label>Stock<input name="stock" type="number" min="0" value="0" required></label>
+    <label>Tag<input name="tag" maxlength="100"></label>
+    <label>Local image path<input name="image" maxlength="200" placeholder="/static/images/product-name.jpg"></label>
+    <label class="wide-field">Description<textarea name="description" maxlength="5000" required></textarea></label>
+    <button class="btn" type="submit">Add product</button>
+  </form>
+  <div class="admin-product-list">
+  {% for product in managed_products %}
+    <form class="admin-product-form admin-product-card" method="post" action="{{ url_for('admin_product_update', product_id=product.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <h3>{{ product.name }} <small>#{{ product.id }}</small></h3>
+      <label>Name<input name="name" value="{{ product.name }}" maxlength="160" required></label>
+      <label>Category<input name="category" value="{{ product.category }}" maxlength="100" required></label>
+      <label>Price in INR (blank = enquire)<input name="price" type="number" min="0" step="0.01" value="{{ '%.2f'|format(product.price_cents / 100) if product.price_cents is not none else '' }}"></label>
+      <label>Stock<input name="stock" type="number" min="0" value="{{ product.stock }}" required></label>
+      <label>Tag<input name="tag" value="{{ product.tag }}" maxlength="100"></label>
+      <label>Local image path<input name="image" value="{{ product.image }}" maxlength="200"></label>
+      <label class="wide-field">Description<textarea name="description" maxlength="5000" required>{{ product.description }}</textarea></label>
+      <div class="admin-actions">
+        <button class="btn small-btn" type="submit">Save product</button>
+        <button class="btn danger-btn small-btn" type="submit" formmethod="post" formaction="{{ url_for('admin_product_delete', product_id=product.id) }}" onclick="return confirm('Delete this product?')">Delete</button>
+      </div>
+    </form>
+  {% endfor %}
+  </div>
+</section>
+
+<section class="admin-panel section" id="orders">
+  <div class="section-head"><h2>Orders</h2><span>{{ orders|length }} total</span></div>
+  {% for order in orders %}
+  <article class="admin-item">
+    <div class="admin-record"><div><b>Order #{{ order.id }} · {{ order.client_name }}</b><small>{{ order.client_email }} · {{ order.created_at }}</small></div><b>₹{{ '%.2f'|format(order.total_cents / 100) }}</b></div>
+    <p>{{ order.customer_name }} · {{ order.phone }}<br>{{ order.shipping_address }}</p>
+    <p>Payment: {{ payment_methods.get(order.payment_method, order.payment_method) }} · {{ order.payment_status|replace('_', ' ') }} · {{ order.transaction_ref }}</p>
+    <form class="status-form" method="post" action="{{ url_for('admin_order_status', order_id=order.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label>Order status<select name="status">{% for status in ['pending','processing','shipped','delivered','cancelled'] %}<option value="{{ status }}" {% if order.status == status %}selected{% endif %}>{{ status|replace('_',' ')|title }}</option>{% endfor %}</select></label>
+      <button class="btn small-btn" type="submit">Update order</button>
+    </form>
+  </article>
+  {% else %}<p>No orders yet.</p>{% endfor %}
+</section>
+
+<section class="admin-panel section" id="payments">
+  <div class="section-head"><h2>Payments</h2><span>{{ payments|length }} transactions</span></div>
+  {% for payment in payments %}
+  <article class="admin-item admin-record">
+    <div><b>Order #{{ payment.order_id }} · {{ payment.client_name }} · ₹{{ '%.2f'|format(payment.amount_cents / 100) }}</b>
+      <small>{{ payment_methods.get(payment.method, payment.method) }} · {{ payment.transaction_ref }} · {{ payment.created_at }}</small></div>
+    <form class="status-form" method="post" action="{{ url_for('admin_payment_status', payment_id=payment.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label>Payment status<select name="status">{% for status in ['pending_verification','gateway_not_configured','due_on_delivery','paid','failed','refunded'] %}<option value="{{ status }}" {% if payment.status == status %}selected{% endif %}>{{ status|replace('_',' ')|title }}</option>{% endfor %}</select></label>
+      <button class="btn small-btn" type="submit">Update payment</button>
+    </form>
+  </article>
+  {% else %}<p>No payment records yet.</p>{% endfor %}
+</section>
+
+<section class="admin-panel section" id="requirements">
+  <div class="section-head"><h2>Client requirements & requests</h2><span>{{ requirements|length }} total</span></div>
+  {% for item in requirements %}
+  <article class="admin-item">
+    <div class="admin-record"><div><b>#{{ item.id }} · {{ item.subject }}</b><small>{{ item.client_name }} · {{ item.client_email }} · {{ item.created_at }}</small></div><span>{{ item.status|replace('_',' ')|title }}</span></div>
+    <p class="request-message">{{ item.details }}</p>
+    {% if item.latest_response %}<p><b>Latest response:</b> {{ item.latest_response }}{% if item.latest_response_at %}<small> · {{ item.latest_response_at }}</small>{% endif %}</p>{% endif %}
+    <form class="response-form" method="post" action="{{ url_for('admin_requirement_respond', request_id=item.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label>Reply to client<textarea name="response" rows="3" maxlength="5000" required></textarea></label>
+      <button class="btn small-btn" type="submit">Send response</button>
+    </form>
+    <form class="status-form" method="post" action="{{ url_for('admin_requirement_status', request_id=item.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label>Request status<select name="status">{% for status in ['pending','in_progress','responded','completed'] %}<option value="{{ status }}" {% if item.status == status %}selected{% endif %}>{{ status|replace('_',' ')|title }}</option>{% endfor %}</select></label>
+      <button class="btn small-btn" type="submit">Update status</button>
+    </form>
+  </article>
+  {% else %}<p>No client requests yet.</p>{% endfor %}
+</section>
+<section class="admin-panel section" id="content">
+  <div class="section-head"><h2>Website content</h2><span>Home page identity</span></div>
+  <form class="admin-product-form" method="post" action="{{ url_for('admin_content_update') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label class="wide-field">Tagline<input name="tagline" maxlength="160" value="{{ settings.get('site_tagline', business.tagline) }}" required></label>
+    <label class="wide-field">Website description<textarea name="description" maxlength="1000" rows="4" required>{{ settings.get('site_description', business.description) }}</textarea></label>
+    <button class="btn" type="submit">Save website content</button>
+  </form>
+</section>
+{% endblock %}

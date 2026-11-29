@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Admin Login | {{ business.name }}{% endblock %}
+{% block content %}
+<section class="auth-page admin-login-page">
+  <div class="auth-art">
+    <p class="eyebrow">PRIVATE STUDIO CONTROL</p>
+    <h1>Admin<br><i>workspace.</i></h1>
+    <p>This private area is separate from customer registration and login.</p>
+    <p>Admin accounts are configured by the site operator and are separate from client accounts.</p>
+  </div>
+  <form class="auth-card" method="post">
+    <p class="eyebrow">ADMIN ONLY</p>
+    <h2>Admin login</h2>
+    {% if admin_error %}<p class="form-error">{{ admin_error }}</p>{% endif %}
+    <label>
+      Admin username
+      <input type="email" name="email" autocomplete="username" required>
+    </label>
+    <label>
+      Admin password
+      <input type="password" name="password" autocomplete="current-password" required>
+    </label>
+    <button class="btn" type="submit">Open admin panel</button>
+    <p class="auth-switch">
+      <a href="{{ url_for('login') }}">Customer login</a> ·
+      <a href="{{ url_for('register') }}">Customer register</a>
+    </p>
+  </form>
+</section>
+{% endblock %}

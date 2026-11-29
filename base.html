@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="{{ language }}" dir="{% if language == 'ur' %}rtl{% else %}ltr{% endif %}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="{{ business.description }}">
+  <meta name="theme-color" content="#6f4e37">
+  <title>{% block title %}{{ business.name }}{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="{{ url_for('home') }}"><span>PA</span><b>{{ business.name }}</b></a>
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <nav id="mainNav">
+    <a href="{{ url_for('home') }}">{{ labels.home }}</a>
+    <a href="{{ url_for('collection') }}">{{ labels.collection }}</a>
+    <a href="{{ url_for('about') }}">{{ labels.story }}</a>
+    <a href="{{ url_for('process') }}">{{ labels.process }}</a>
+    <a href="{{ url_for('gallery_page') }}">{{ labels.gallery }}</a>
+    <a href="{{ url_for('custom_orders') }}">{{ labels.custom }}</a>
+    <a href="{{ url_for('contact') }}">{{ labels.contact }}</a>
+    {% if current_user %}
+      <a href="{{ url_for('dashboard') }}">Dashboard</a>
+      <a href="{{ url_for('cart') }}" class="nav-account">Cart ({{ cart_count }})</a>
+      <a href="{{ url_for('orders') }}">My orders</a>
+      <a href="{{ url_for('requirements') }}">My requests</a>
+      <form method="post" action="{{ url_for('logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="nav-account" type="submit">{{ labels.logout }}</button>
+      </form>
+    {% else %}
+      <a href="{{ url_for('login') }}" class="nav-account">{{ labels.login }}</a>
+      <a href="{{ url_for('register') }}">{{ labels.register }}</a>
+    {% endif %}
+    <a href="{{ url_for('admin_login') }}" class="nav-admin">Admin</a>
+  </nav>
+</header>
+
+<main class="site-main">{% block content %}{% endblock %}</main>
+
+<footer class="footer">
+  <div>
+    <h3>{{ business.name }}</h3>
+    <p>{{ business.tagline }}</p>
+  </div>
+  <div class="footer-links">
+    <a href="{{ url_for('faq') }}">FAQ</a>
+    <a href="{{ url_for('shipping_returns') }}">Shipping & Returns</a>
+    <a href="{{ url_for('privacy') }}">Privacy</a>
+    <a href="{{ url_for('terms') }}">Terms</a>
+    <a href="{{ business.instagram_url }}" target="_blank" rel="noopener">Instagram</a>
+  </div>
+  <p class="copyright">© <span id="year"></span> {{ business.name }}. All rights reserved.</p>
+</footer>
+
+<aside class="language-dock" aria-label="Website language translator">
+  <span class="language-dock-icon">文</span>
+  <div class="language-control">
+    <label for="languageSelect">Choose language</label>
+    <select id="languageSelect" name="language">
+      <option value="" selected disabled>Select a language</option>
+      {% for code, name in language_options.items() %}
+      <option value="{{ code }}">{{ name }}</option>
+      {% endfor %}
+    </select>
+    <span id="translationStatus" aria-live="polite">Page language stays unchanged until you choose.</span>
+  </div>
+  <div id="google_translate_element" class="translation-engine" aria-hidden="true"></div>
+</aside>
+
+<a class="wa-float" target="_blank" rel="noopener" href="https://wa.me/{{ business.whatsapp }}">WhatsApp</a>
+<script>
+window.PRATHMESH = {{ business|tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

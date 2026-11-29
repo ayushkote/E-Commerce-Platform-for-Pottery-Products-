@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Gallery | {{ business.name }}{% endblock %}
+{% block content %}
+<section class="page-hero"><p class="eyebrow">STUDIO GALLERY</p><h1>A glimpse of<br><i>the craft.</i></h1></section>
+<section class="section gallery-large">{% for image in gallery %}<figure><img src="{{ image.image }}" alt="{{ image.alt }}" loading="lazy"><figcaption>{{ image.caption }} · Prathmesh Aarts</figcaption></figure>{% endfor %}</section>
+{% endblock %}

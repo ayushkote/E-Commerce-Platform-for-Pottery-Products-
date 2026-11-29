@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}{{ business.name }} | Handmade Pottery{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow">HANDMADE • EARTH • ART</p>
+    <h1>Earth shaped<br><i>with imagination.</i></h1>
+    <p>{{ business.description }}</p>
+    <div class="actions">
+      <a class="btn" href="{{ url_for('collection') }}">Explore Collection</a>
+      <a class="btn ghost" href="{{ url_for('custom_orders') }}">Create Custom Art</a>
+    </div>
+  </div>
+  <div class="hero-art">
+    {% if hero_product %}<img src="{{ hero_product.image }}" alt="{{ hero_product.name }}">{% endif %}
+  </div>
+</section>
+
+<section class="trust reveal">
+  <span>100% HANDCRAFTED</span><span>SMALL BATCH</span><span>MADE TO ORDER</span><span>ARTISAN CRAFT</span>
+</section>
+
+<section class="section reveal">
+  <div class="section-head"><div><p class="eyebrow">THE COLLECTION</p><h2>Pieces with a story.</h2></div><a href="{{ url_for('collection') }}">View all →</a></div>
+  <div class="product-grid">
+    {% for p in products[:3] %}
+    <article class="card">
+      <img src="{{ p.image }}" alt="{{ p.name }}" loading="lazy">
+      <div class="card-body"><small>{{ p.category }}</small><h3>{{ p.name }}</h3><p>{{ p.description }}</p><a href="{{ url_for('product_detail', product_id=p.id) }}">View piece →</a></div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+{% if festival_product %}
+<section class="festival-feature section reveal">
+
+  <div class="festival-copy"><p class="eyebrow">GANESH MURTI</p><h2>Bring home a little <i>divinity.</i></h2><p>{{ festival_product.description }}</p><div class="actions"><a class="btn saffron" href="{{ url_for('product_detail', product_id=festival_product.id) }}">View {{ festival_product.name }}</a><a class="text-link" href="{{ url_for('custom_orders') }}">Request a custom size →</a></div></div>
+  <div class="festival-image"><img src="{{ festival_product.image }}" alt="{{ festival_product.name }}"><span class="om-mark">ॐ</span></div>
+</section>
+{% endif %}
+
+<section class="split section reveal">
+  <div><p class="eyebrow">OUR STORY</p><h2>From raw earth to meaningful objects.</h2><p>Prathmesh Aarts celebrates the beauty of handmade pottery. Every form begins with clay and becomes a unique piece through shaping, firing and finishing.</p><a class="text-link" href="{{ url_for('about') }}">Discover our story →</a></div>
+  <img src="{{ gallery[0].image }}" alt="{{ gallery[0].alt }}" loading="lazy">
+</section>
+
+<section class="process-strip reveal">
+  <div><p class="eyebrow">THE PROCESS</p><h2>Made slowly.<br>Made with purpose.</h2></div>
+  <a class="btn" href="{{ url_for('process') }}">See the process</a>
+</section>
+
+<!-- <section class="studio-film section reveal"><div class="section-head"><div><p class="eyebrow">A GLIMPSE INTO THE STUDIO</p><h2>Made by hand. Felt at home.</h2></div><span class="film-note">Watch the making</span></div><div class="video-frame"><video autoplay muted loop playsinline poster="{{ products[6].image }}"><source src="https://videos.pexels.com/video-files/3195394/3195394-hd_1920_1080_25fps.mp4" type="video/mp4"></video><div class="video-caption">Clay, fire, and a quiet kind of magic.</div></div></section> -->
+
+<section class="reviews section reveal"><div class="section-head"><div><p class="eyebrow">KIND WORDS</p><h2>Made for your moments.</h2></div><span class="rating">★★★★★ 5.0</span></div><div class="review-grid">{% for review in reviews %}<article class="review"><div class="stars">★★★★★</div><p>“{{ review.text }}”</p><strong>{{ review.name }}</strong><small>Verified customer</small></article>{% endfor %}</div></section>
+
+<section class="gods-section section reveal"><div class="section-head"><div><p class="eyebrow">THE STUDIO</p><h2>Hands, earth and imagination.</h2></div><a href="{{ url_for('collection') }}">Explore all pieces →</a></div><div class="gods-grid">{% for god in gods %}<article class="god-card"><img src="{{ god.image }}" alt="{{ god.name }}" loading="lazy"><div><h3>{{ god.name }}</h3><a href="{{ url_for('custom_orders') }}">Enquire →</a></div></article>{% endfor %}</div></section>
+
+<section class="section reveal">
+  <div class="section-head"><div><p class="eyebrow">GALLERY</p><h2>Inside the studio.</h2></div><a href="{{ url_for('gallery_page') }}">See gallery →</a></div>
+  <div class="gallery-grid">{% for image in gallery[:4] %}<img src="{{ image.image }}" alt="{{ image.alt }}" loading="lazy">{% endfor %}</div>
+</section>
+
+<section class="visit section reveal" id="location"><div class="map-card"><img src="{{ url_for('static', filename='images/location.svg') }}" alt="Map illustration showing Kokamthan location"><a class="map-jump" href="{{ business.map_url }}" target="_blank" rel="noopener">Open exact location in Google Maps ↗</a></div><div class="visit-copy"><p class="eyebrow">VISIT / CONNECT</p><h2>Find us in<br><i>{{ business.location }}</i></h2><p>Our exact location is marked at <strong>{{ business.coordinates }}</strong>. Follow our latest work online or open the map for directions.</p><div class="scan-row"><span class="instagram-mark" aria-hidden="true">PA</span><div><b>Follow the studio</b><a class="text-link" href="{{ business.instagram_url }}" target="_blank" rel="noopener">@{{ business.instagram }} ↗</a></div></div></div></section>
+
+<section class="cta">
+  <p class="eyebrow">HAVE AN IDEA?</p><h2>Let's turn your idea into clay.</h2><a class="btn" href="{{ url_for('custom_orders') }}">Start a Custom Order</a>
+</section>
+{% endblock %}

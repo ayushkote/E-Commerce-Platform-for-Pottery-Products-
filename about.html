@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Our Story | {{ business.name }}{% endblock %}
+{% block content %}
+<section class="page-hero"><p class="eyebrow">OUR STORY</p><h1>Clay, craft<br><i>and creativity.</i></h1><p>{{ business.description }}</p></section>
+<section class="split section"><img src="{{ url_for('static', filename='images/artisan-hands-shaping-clay.webp') }}" alt="Artisan hands shaping a clay vessel" loading="lazy"><div><p class="eyebrow">THE IDEA</p><h2>Keeping traditional craft beautifully relevant.</h2><p>Prathmesh Aarts is built around the belief that handmade objects bring warmth and personality into everyday spaces. We combine traditional pottery inspiration with clean, contemporary forms.</p><p>Because every piece is made by hand, no two objects are exactly the same. That individuality is part of the art.</p></div></section>
+<section class="split section"><div><p class="eyebrow">MADE BY HAND</p><h2>Every piece carries its maker's touch.</h2><p>From centering the clay to refining the final shape, each object is formed with patience and care in our workshop.</p></div><img src="{{ url_for('static', filename='images/pottery-wheel-process.webp') }}" alt="Pottery wheel process in the studio" loading="lazy"></section>
+<section class="split section"><img src="{{ url_for('static', filename='images/prathmesh-in-workshop.jpg') }}" alt="Prathmesh Aarts artisan in the workshop" loading="lazy"><div><p class="eyebrow">OUR WORKSHOP</p><h2>Rooted in Kokamthan.</h2><p>Our work grows from the hands, people and everyday life of our local workshop.</p></div></section>
+<section class="values section"><div><b>01</b><h3>Craft</h3><p>Careful shaping and finishing at every stage.</p></div><div><b>02</b><h3>Character</h3><p>Natural textures and handmade imperfections are celebrated.</p></div><div><b>03</b><h3>Connection</h3><p>Objects designed to become part of your everyday life.</p></div></section>
+{% endblock %}

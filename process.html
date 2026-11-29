@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Pottery Process | {{ business.name }}{% endblock %}
+{% block content %}
+<section class="page-hero"><p class="eyebrow">THE PROCESS</p><h1>Four stages.<br><i>One handmade story.</i></h1></section>
+<section class="process-list section">
+{% for title, text in [('Shape','The clay is prepared and shaped into the intended form with patience and control.'),('Refine','Edges, textures and proportions are refined to create the final character of the piece.'),('Fire','Firing transforms the shaped clay into a durable ceramic or terracotta object.'),('Finish','The final finish, detailing and quality check complete each handmade piece.') ] %}
+<div class="process-row"><span>{{ '%02d'|format(loop.index) }}</span><div><h2>{{ title }}</h2><p>{{ text }}</p></div><strong>→</strong></div>
+{% endfor %}
+</section>
+{% endblock %}

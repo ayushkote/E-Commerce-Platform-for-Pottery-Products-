@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Checkout | {{ business.name }}{% endblock %}
+{% block content %}
+<section class="page-hero"><p class="eyebrow">SECURE ORDER DETAILS</p><h1>Delivery &<br><i>payment.</i></h1></section>
+<section class="section checkout-layout">
+  <form class="auth-card checkout-form" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <h2>Delivery details</h2>
+    {% if error %}<p class="form-error">{{ error }}</p>{% endif %}
+    <label>Recipient name<input name="name" maxlength="120" value="{{ current_user.name }}" required></label>
+    <label>Phone number<input name="phone" autocomplete="tel" maxlength="40" required></label>
+    <label>Delivery address<textarea name="address" rows="4" maxlength="1000" required></textarea></label>
+    <label>Payment method<select name="payment_method" required>{% for code, label in payment_methods.items() %}<option value="{{ code }}">{{ label }}</option>{% endfor %}</select></label>
+    <p>UPI and bank-transfer payments stay pending until the studio verifies receipt. Card and net-banking orders remain uncharged and pending until a real payment gateway is configured. This site does not collect card or bank credentials and never simulates a successful payment.</p>
+    <button class="btn" type="submit">Place order</button>
+  </form>
+  <aside class="order-summary">
+    <h2>Order summary</h2>
+    {% for item in items %}<p>{{ item.name }} × {{ item.quantity }} <b>₹{{ '%.2f'|format(item.line_total / 100) }}</b></p>{% endfor %}
+    <hr><p><b>Total</b><b>₹{{ '%.2f'|format(total_cents / 100) }}</b></p>
+  </aside>
+</section>
+{% endblock %}

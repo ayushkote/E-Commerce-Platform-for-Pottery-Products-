@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Request #{{ item.id }} | {{ business.name }}{% endblock %}
+{% block content %}
+<section class="page-hero"><p class="eyebrow">REQUEST #{{ item.id }} · {{ item.status|replace('_',' ')|upper }}</p><h1>{{ item.subject }}<br><i>Client support.</i></h1><a class="btn ghost" href="{{ url_for('requirement_edit', request_id=item.id) }}">Edit request</a></section>
+<section class="section request-thread">
+  <article class="admin-panel"><p class="eyebrow">YOUR MESSAGE · {{ item.created_at }}</p><p class="request-message">{{ item.details }}</p></article>
+  <h2>Studio responses</h2>
+  {% for response in responses %}<article class="admin-panel"><p class="eyebrow">{{ response.admin_name }} · {{ response.created_at }}</p><p class="request-message">{{ response.response }}</p></article>
+  {% else %}<p>The studio has not responded yet. Your request is saved.</p>{% endfor %}
+</section>
+{% endblock %}

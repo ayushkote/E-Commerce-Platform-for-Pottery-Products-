@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Client dashboard | {{ business.name }}{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <p class="eyebrow">YOUR ACCOUNT</p>
+  <h1>Welcome,<br><i>{{ client.name }}.</i></h1>
+</section>
+<section class="section dashboard-grid">
+  <article class="admin-panel">
+    <p class="eyebrow">PROFILE</p>
+    <h2>{{ client.name }}</h2>
+    <p>{{ client.email }}</p>
+    <p>Username: <b>{{ client.username }}</b></p>
+    <a class="text-link" href="{{ url_for('requirements') }}">View all your requests →</a>
+  </article>
+  <article class="admin-panel">
+    <div class="section-head"><h2>Recent orders</h2><a href="{{ url_for('orders') }}">All orders →</a></div>
+    {% for order in orders %}
+      <p><a href="{{ url_for('order_detail', order_id=order.id) }}">Order #{{ order.id }}</a> · {{ order.status|replace('_',' ')|title }} · ₹{{ '%.2f'|format(order.total_cents / 100) }}</p>
+      <small>Payment: {{ order.payment_status|replace('_',' ')|title }} · {{ order.created_at }}</small>
+    {% else %}<p>No orders yet. <a href="{{ url_for('collection') }}">Explore the collection</a>.</p>{% endfor %}
+  </article>
+  <article class="admin-panel">
+    <div class="section-head"><h2>Requirements & responses</h2><a href="{{ url_for('requirement_new') }}">New request →</a></div>
+    {% for item in requirements %}
+      <p><a href="{{ url_for('requirement_detail', request_id=item.id) }}">{{ item.subject }}</a> · {{ item.status|replace('_',' ')|title }}</p>
+      <small>Updated {{ item.updated_at }}{% if item.response_at %} · Admin replied {{ item.response_at }}{% endif %}</small>
+    {% else %}<p>No requests yet. Send a requirement or message to the studio.</p>{% endfor %}
+  </article>
+</section>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}FAQ | {{ business.name }}{% endblock %}
+{% block content %}
+<section class="page-hero"><p class="eyebrow">FAQ</p><h1>Questions,<br><i>answered.</i></h1></section>
+<section class="faq section">{% for q,a in faqs %}<details><summary>{{ q }} <span>+</span></summary><p>{{ a }}</p></details>{% endfor %}</section>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Privacy Policy | {{ business.name }}{% endblock %}
+{% block content %}
+<section class="page-hero"><p class="eyebrow">LEGAL</p><h1>Privacy<br><i>Policy.</i></h1></section>
+<section class="policy section"><h2>Information we receive</h2><p>If you submit an enquiry, you may provide your name, phone number and message. This demo website does not save enquiries in a database.</p><h2>Use of information</h2><p>Information should be used only to respond to enquiries and provide requested services.</p><h2>Contact</h2><p>For privacy questions, contact {{ business.email }}.</p></section>
+{% endblock %}

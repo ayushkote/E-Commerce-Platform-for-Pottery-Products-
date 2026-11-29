@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}My requests | {{ business.name }}{% endblock %}
+{% block content %}
+<section class="page-hero"><p class="eyebrow">CLIENT SUPPORT</p><h1>Your requirements<br><i>and messages.</i></h1><a class="btn" href="{{ url_for('requirement_new') }}">Submit a request</a></section>
+<section class="section">
+  {% for item in requirements %}
+  <article class="admin-item request-list-item">
+    <div><h2><a href="{{ url_for('requirement_detail', request_id=item.id) }}">#{{ item.id }} · {{ item.subject }}</a></h2><p>{{ item.status|replace('_',' ')|title }} · Updated {{ item.updated_at }}</p></div>
+    <a class="text-link" href="{{ url_for('requirement_edit', request_id=item.id) }}">Edit request</a>
+  </article>
+  {% else %}<p>No requests yet. Send a question, requirement or complaint and the studio will reply here.</p>{% endfor %}
+</section>
+{% endblock %}

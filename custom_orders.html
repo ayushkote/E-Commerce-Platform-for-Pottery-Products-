@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Custom Orders | {{ business.name }}{% endblock %}
+{% block content %}
+<section class="page-hero">
+	<p class="eyebrow">CUSTOM ORDERS</p>
+	<h1>Your idea.<br><i>Our clay.</i></h1>
+	<p>Tell us what you have in mind and we will discuss the shape, size, quantity and finish.</p>
+</section>
+
+<section class="form-section section">
+	<form id="enquiryForm" action="{{ url_for('enquiry') }}" method="post">
+		<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+		<label>
+			Name
+			<input name="name" value="{{ current_user.name if current_user else '' }}" required>
+		</label>
+		<label>
+			Phone / WhatsApp
+			<input name="phone" autocomplete="tel" required>
+		</label>
+		<label>
+			What would you like to create?
+			<textarea name="message" rows="6" required placeholder="Example: 20 custom diyas, size, colour, delivery requirement..."></textarea>
+		</label>
+		<label>
+			Preferred payment method
+			<select name="payment">
+				<option>Cash on delivery</option>
+				<option>UPI / Online payment</option>
+				<option>Credit card</option>
+				<option>Debit card</option>
+				<option>Bank transfer</option>
+			</select>
+		</label>
+		<button class="btn" type="submit">Send Enquiry</button>
+		<p id="formStatus"></p>
+	</form>
+	<div class="form-note">
+		<h3>Helpful details</h3>
+		<p>Share a reference image, approximate quantity, preferred dimensions, colour/finish and required date when possible.</p>
+		<a href="https://wa.me/{{ business.whatsapp }}" target="_blank">Chat directly on WhatsApp →</a>
+		<div class="payment-list">
+			<b>Payment options</b>
+			<span>Cash</span>
+			<span>UPI / Online</span>
+			<span>Credit card</span>
+			<span>Debit card</span>
+			<span>Bank transfer</span>
+		</div>
+	</div>
+</section>
+
+<section class="review-form section"><div><p class="eyebrow">CUSTOMER VOICE</p><h2>Share your experience.</h2><p>Your rating and thoughts help other customers choose handmade with confidence.</p></div><form class="auth-card" action="{{ url_for('review') }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">{% if request.args.get('review_error') %}<p class="form-error">{{ request.args.get('review_error') }}</p>{% endif %}{% if request.args.get('review_success') %}<p class="form-success">{{ request.args.get('review_success') }}</p>{% endif %}<label>Your rating<select name="rating" required><option value="5">★★★★★ Excellent</option><option value="4">★★★★ Very good</option><option value="3">★★★ Good</option><option value="2">★★ Needs improvement</option><option value="1">★ Poor</option></select></label><label>Your thoughts<textarea name="thought" rows="5" required placeholder="Tell us about your piece and experience..."></textarea></label><button class="btn" type="submit">Submit review</button></form></section>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Register | {{ business.name }}{% endblock %}
+{% block content %}
+<section class="auth-page">
+	<div class="auth-art register-art">
+		<p class="eyebrow">JOIN THE STUDIO CIRCLE</p>
+		<h1>Make room for<br><i>handmade.</i></h1>
+		<p>Be first to hear about new drops, festive murtis and studio stories.</p>
+	</div>
+	<form class="auth-card" method="post">
+		<p class="eyebrow">CREATE ACCOUNT</p>
+		<h2>{{ labels.register }}</h2>
+		{% if error %}<p class="form-error">{{ error }}</p>{% endif %}
+		<p>Register first, then log in with your email or username and password.</p>
+		<label>
+			Full name
+			<input type="text" name="name" value="{{ name|default('') }}" required>
+		</label>
+		<label>
+			Email
+			<input type="email" name="email" value="{{ email|default('') }}" required>
+		</label>
+		<label>
+			Username
+			<input type="text" name="username" minlength="3" maxlength="32" pattern="[A-Za-z0-9_.-]+" autocomplete="username" value="{{ username|default('') }}" required>
+		</label>
+		<label>
+			Password
+			<input type="password" name="password" minlength="8" maxlength="256" autocomplete="new-password" required>
+		</label>
+		<button class="btn" type="submit">{{ labels.register }}</button>
+		<p class="auth-switch">
+			Already a member? <a href="{{ url_for('login') }}">{{ labels.login }}</a>
+		</p>
+	</form>
+</section>
+{% endblock %}

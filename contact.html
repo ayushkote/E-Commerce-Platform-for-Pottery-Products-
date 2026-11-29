@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Contact | {{ business.name }}{% endblock %}
+{% block content %}
+<section class="page-hero"><p class="eyebrow">CONTACT</p><h1>Let's talk<br><i>about clay.</i></h1></section>
+<section class="contact-grid section">
+<div><span>WhatsApp</span><h3><a href="https://wa.me/{{ business.whatsapp }}" target="_blank">{{ business.phone_display }}</a></h3></div>
+<div><span>Email</span><h3><a href="mailto:{{ business.email }}">{{ business.email }}</a></h3></div>
+<div><span>Instagram</span><h3><a href="{{ business.instagram_url }}" target="_blank" rel="noopener">@{{ business.instagram }}</a></h3></div>
+<div><span>Location</span><h3><a href="{{ business.map_url }}" target="_blank" rel="noopener">{{ business.location }} ↗</a></h3><p>{{ business.coordinates }}</p></div>
+</section>
+<section class="cta"><h2>Have a custom idea?</h2><a class="btn" href="{{ url_for('custom_orders') }}">Send an Enquiry</a></section>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit request' if item else 'New request' }} | {{ business.name }}{% endblock %}
+{% block content %}
+<section class="page-hero"><p class="eyebrow">CLIENT SUPPORT</p><h1>{{ 'Update your request' if item else 'How can we help?' }}<br><i>We are listening.</i></h1></section>
+<section class="section">
+  <form class="auth-card request-form" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    {% if error %}<p class="form-error">{{ error }}</p>{% endif %}
+    <label>Subject<input name="subject" maxlength="160" value="{{ item.subject if item else '' }}" required></label>
+    <label>Requirement, question, complaint or request<textarea name="details" rows="8" maxlength="5000" required>{{ item.details if item else '' }}</textarea></label>
+    <button class="btn" type="submit">{{ 'Save changes' if item else 'Submit request' }}</button>
+  </form>
+</section>
+{% endblock %}

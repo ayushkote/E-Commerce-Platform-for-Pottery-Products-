@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Order #{{ order.id }} | {{ business.name }}{% endblock %}
+{% block content %}
+<section class="page-hero"><p class="eyebrow">ORDER #{{ order.id }}</p><h1>Thank you<br><i>for your order.</i></h1></section>
+<section class="section order-detail-grid">
+  <div class="admin-panel">
+    <h2>Items</h2>
+    {% for item in items %}<p>{{ item.product_name }} × {{ item.quantity }} <b>₹{{ '%.2f'|format(item.unit_price_cents * item.quantity / 100) }}</b></p>{% endfor %}
+    <hr>    <p><b>Order total: ₹{{ '%.2f'|format(order.total_cents / 100) }}</b></p>
+    <p>Order status: <b>{{ order.status|replace('_',' ')|title }}</b></p>
+  </div>
+  <div class="admin-panel">
+    <h2>Payment & delivery</h2>
+    <p>Method: {{ payment_methods.get(order.payment_method, order.payment_method) }}</p>
+    <p>Payment status: <b>{{ order.payment_status|replace('_',' ')|title }}</b></p>
+    <p>Studio order reference (not a gateway transaction ID): <code>{{ order.transaction_ref }}</code></p>
+    <p>Recipient: {{ order.customer_name }} · {{ order.phone }}</p>
+    <p>Address: {{ order.shipping_address }}</p>
+    {% if order.payment_method in ['upi', 'bank_transfer'] %}<p>Contact the studio with this order reference for payment instructions. Payment remains pending until verified.</p>
+    {% elif order.payment_method in ['credit_debit_card', 'net_banking'] %}<p>No payment was taken. Online card/net-banking checkout is unavailable until a payment gateway is configured.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
